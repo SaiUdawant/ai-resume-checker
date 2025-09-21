@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Relevance Checker - Simple App</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background-color: #f5f5f5;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            padding: 20px; 
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .tabs { 
+            display: flex; 
+            margin-bottom: 20px; 
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        .tab { 
+            padding: 10px 20px; 
+            cursor: pointer; 
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            margin-right: 5px;
+        }
+        .tab.active { 
+            background: #667eea; 
+            color: white; 
+        }
+        .content { 
+            display: none; 
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+        .content.active { 
+            display: block; 
+        }
+        .btn { 
+            background: #667eea; 
+            color: white; 
+            padding: 10px 20px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { 
+            background: #5a67d8; 
+        }
+        .btn.success { 
+            background: #48bb78; 
+        }
+        .output { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin-top: 10px;
+            border: 1px solid #dee2e6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .item { 
+            background: white; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .item-title { 
+            font-weight: bold; 
+            margin-bottom: 5px;
+            color: #2d3748;
+        }
+        .item-meta { 
+            color: #666; 
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .score { 
+            font-size: 1.5em; 
+            padding: 10px; 
+            border-radius: 5px; 
+            text-align: center;
+            margin: 10px 0;
+        }
+        .score.high { 
+            background: #c6f6d5; 
+            color: #22543d; 
+        }
+        .score.medium { 
+            background: #feebc8; 
+            color: #c05621; 
+        }
+        .score.low { 
+            background: #fed7d7; 
+            color: #c53030; 
+        }
+        .tag { 
+            background: #e2e8f0; 
+            color: #4a5568; 
+            padding: 3px 8px; 
+            border-radius: 15px; 
+            font-size: 0.8em;
+            margin-right: 5px;
+            display: inline-block;
+            margin-bottom: 3px;
+        }
+        .status { 
+            padding: 5px 10px; 
+            border-radius: 15px; 
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .status.online { 
+            background: #c6f6d5; 
+            color: #22543d; 
+        }
+        .diagnostic { 
+            background: #e3f2fd; 
+            padding: 10px; 
+            border-radius: 5px; 
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        .success {
+            color: #22543d;
+            background: #c6f6d5;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .error {
+            color: #c53030;
+            background: #fed7d7;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI-Powered Resume Relevance Checker</h1>
+            <p>Multi-stage AI analysis with weighted scoring: Skills (40%), Experience (25%), Education (15%), Projects (10%), Certifications (10%)</p>
+            <span class="status online" id="status">AI System Online</span>
+        </div>
+        
+        <div class="diagnostic" id="diagnostic">
+            <strong>System Diagnostic:</strong><br>
+            Loading application...
+        </div>
+        
+        <div id="messages" style="margin: 10px 0;"></div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('jobs')">💼 Jobs</button>
+            <button class="tab" onclick="showTab('resumes')">📝 Resumes</button>
+            <button class="tab" onclick="showTab('evaluations')">🎯 Evaluations</button>
+            <button class="tab" onclick="showTab('api')">🔌 API Test</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="content active">
+            <h2>📈 AI Analytics Dashboard</h2>
+            <p><strong>Total Jobs:</strong> <span id="jobs-count">Loading...</span></p>
+            <p><strong>Total Resumes:</strong> <span id="resumes-count">Loading...</span></p>
+            <p><strong>Total AI Evaluations:</strong> <span id="evaluations-count">Loading...</span></p>
+            <p><strong>AI Model:</strong> Multi-stage Weighted Scoring Algorithm</p>
+            <p><strong>Processing:</strong> Real-time Document Parsing & Analysis</p>
+            
+            <h3>🚀 AI-Powered Actions</h3>
+            <button class="btn success" onclick="createSampleJob()">Create & Analyze Job</button>
+            <button class="btn success" onclick="createSampleResume()">Parse Sample Resume</button>
+            <button class="btn" onclick="runEvaluation()">Run AI Evaluation</button>
+            <button class="btn" onclick="refreshData()">Refresh All Data</button>
+            
+            <h3>📊 AI Insights</h3>
+            <div id="ai-insights" class="output">
+                <p>🤖 <strong>AI Features Active:</strong></p>
+                <ul>
+                    <li>✅ Natural Language Processing for document parsing</li>
+                    <li>✅ Semantic skill matching and analysis</li>
+                    <li>✅ Weighted scoring algorithm (Skills 40%, Experience 25%, Education 15%, Projects 10%, Certifications 10%)</li>
+                    <li>✅ Intelligent feedback generation</li>
+                    <li>✅ Multi-format document support (PDF, DOCX, TXT)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Jobs Tab -->
+        <div id="jobs" class="content">
+            <h2>💼 Job Management</h2>
+            <button class="btn success" onclick="loadJobs()">Load Jobs</button>
+            <button class="btn" onclick="createSampleJob()">Add Sample Job</button>
+            <div id="jobs-output" class="output">Click "Load Jobs" to view available positions</div>
+        </div>
+        
+        <!-- Resumes Tab -->
+        <div id="resumes" class="content">
+            <h2>📝 Resume Management</h2>
+            <button class="btn success" onclick="loadResumes()">Load Resumes</button>
+            <button class="btn" onclick="createSampleResume()">Add Sample Resume</button>
+            <div id="resumes-output" class="output">Click "Load Resumes" to view candidate profiles</div>
+        </div>
+        
+        <!-- Evaluations Tab -->
+        <div id="evaluations" class="content">
+            <h2>🎯 Evaluation Results</h2>
+            <button class="btn success" onclick="loadEvaluations()">Load Evaluations</button>
+            <button class="btn" onclick="runEvaluation()">Run New Evaluation</button>
+            <div id="evaluations-output" class="output">Click "Load Evaluations" to view scoring results</div>
+        </div>
+        
+        <!-- API Tab -->
+        <div id="api" class="content">
+            <h2>🔌 API Testing</h2>
+            <p>Test various API endpoints and view responses</p>
+            <button class="btn" onclick="testHealth()">Health Check</button>
+            <button class="btn" onclick="testJobsAPI()">Jobs API</button>
+            <button class="btn" onclick="testResumesAPI()">Resumes API</button>
+            <button class="btn" onclick="testEvaluationsAPI()">Evaluations API</button>
+            <div id="api-output" class="output">Click any button above to test API endpoints</div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        var API_BASE = window.location.origin;
+        var currentData = {
+            jobs: [],
+            resumes: [],
+            evaluations: []
+        };
+        
+        // Update diagnostic info
+        function updateDiagnostic(message) {
+            var diagnostic = document.getElementById('diagnostic');
+            if (diagnostic) {
+                diagnostic.innerHTML = '<strong>System Diagnostic:</strong><br>' + message;
+            }
+        }
+        
+        // Show success message
+        function showSuccess(message) {
+            var messagesDiv = document.getElementById('messages');
+            if (messagesDiv) {
+                messagesDiv.innerHTML = '<div class="success">✅ ' + message + '</div>';
+                setTimeout(function() {
+                    messagesDiv.innerHTML = '';
+                }, 5000);
+            }
+        }
+        
+        // Show error message
+        function showError(message) {
+            var messagesDiv = document.getElementById('messages');
+            if (messagesDiv) {
+                messagesDiv.innerHTML = '<div class="error">❌ ' + message + '</div>';
+                setTimeout(function() {
+                    messagesDiv.innerHTML = '';
+                }, 8000);
+            }
+        }
+        
+        // Tab management (simplified)
+        function showTab(tabName) {
+            // Hide all content
+            var contents = document.querySelectorAll('.content');
+            for (var i = 0; i < contents.length; i++) {
+                contents[i].classList.remove('active');
+            }
+            
+            // Remove active from all tabs
+            var tabs = document.querySelectorAll('.tab');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            // Show selected content
+            var selectedContent = document.getElementById(tabName);
+            if (selectedContent) {
+                selectedContent.classList.add('active');
+            }
+            
+            // Mark clicked tab as active
+            var clickedTab = event.target;
+            if (clickedTab) {
+                clickedTab.classList.add('active');
+            }
+            
+            updateDiagnostic('Switched to ' + tabName + ' tab');
+        }
+        
+        // API helper function (with better compatibility)
+        function makeRequest(endpoint, method, data, callback) {
+            method = method || 'GET';
+            
+            var xhr = new XMLHttpRequest();
+            xhr.open(method, API_BASE + endpoint, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            callback(null, response);
+                        } catch (e) {
+                            callback('Error parsing response: ' + e.message, null);
+                        }
+                    } else {
+                        callback('HTTP Error: ' + xhr.status + ' - ' + xhr.statusText, null);
+                    }
+                }
+            };
+            
+            if (data && method !== 'GET') {
+                xhr.send(JSON.stringify(data));
+            } else {
+                xhr.send();
+            }
+        }
+        
+        // Dashboard functions
+        function updateStats() {
+            updateDiagnostic('Updating statistics...');
+            
+            makeRequest('/api/v1/jobs', 'GET', null, function(err, jobs) {
+                if (!err && Array.isArray(jobs)) {
+                    currentData.jobs = jobs;
+                    var jobsElement = document.getElementById('jobs-count');
+                    if (jobsElement) jobsElement.textContent = jobs.length;
+                }
+                
+                makeRequest('/api/v1/resumes', 'GET', null, function(err, resumes) {
+                    if (!err && Array.isArray(resumes)) {
+                        currentData.resumes = resumes;
+                        var resumesElement = document.getElementById('resumes-count');
+                        if (resumesElement) resumesElement.textContent = resumes.length;
+                    }
+                    
+                    makeRequest('/api/v1/evaluations', 'GET', null, function(err, evaluations) {
+                        if (!err && Array.isArray(evaluations)) {
+                            currentData.evaluations = evaluations;
+                            var evaluationsElement = document.getElementById('evaluations-count');
+                            if (evaluationsElement) evaluationsElement.textContent = evaluations.length;
+                        }
+                        
+                        updateDiagnostic('Statistics updated successfully. Jobs: ' + currentData.jobs.length + ', Resumes: ' + currentData.resumes.length + ', Evaluations: ' + currentData.evaluations.length);
+                    });
+                });
+            });
+        }
+        
+        // Jobs functions
+        function loadJobs() {
+            var output = document.getElementById('jobs-output');
+            output.innerHTML = 'Loading jobs...';
+            
+            makeRequest('/api/v1/jobs', 'GET', null, function(err, jobs) {
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                    return;
+                }
+                
+                if (Array.isArray(jobs) && jobs.length > 0) {
+                    var html = '';
+                    for (var i = 0; i < jobs.length; i++) {
+                        var job = jobs[i];
+                        html += '<div class="item">';
+                        html += '<div class="item-title">' + job.title + '</div>';
+                        html += '<div class="item-meta">' + job.company + ' • ID: ' + job.id + '</div>';
+                        html += '<div class="item-meta">' + job.description + '</div>';
+                        html += '<div>';
+                        for (var j = 0; j < job.requirements.length; j++) {
+                            html += '<span class="tag">' + job.requirements[j] + '</span>';
+                        }
+                        html += '</div></div>';
+                    }
+                    output.innerHTML = html;
+                } else {
+                    output.innerHTML = 'No jobs found';
+                }
+            });
+        }
+        
+        function createSampleJob() {
+            updateDiagnostic('Creating AI-analyzed job posting...');
+            var jobData = {
+                title: "Senior AI/ML Engineer",
+                company: "Tech Innovation Labs",
+                description: "We are seeking a Senior AI/ML Engineer with 5+ years of experience in Python, machine learning, and cloud platforms. Master's degree preferred. Experience with TensorFlow, PyTorch, and AWS required. Strong background in data science and algorithm development essential.",
+                requirements: ["Python", "Machine Learning", "TensorFlow", "AWS", "Data Science"]
+            };
+            
+            makeRequest('/api/v1/jobs', 'POST', jobData, function(err, result) {
+                if (err) {
+                    showError('Failed to create job: ' + err);
+                    updateDiagnostic('Failed to create job: ' + err);
+                } else {
+                    updateDiagnostic('Job created with AI analysis! ID: ' + result.id);
+                    var analysisText = '';
+                    if (result.ai_analysis) {
+                        analysisText = ' | AI found ' + result.ai_analysis.required_skills.length + ' key skills';
+                    }
+                    showSuccess('Job "' + result.title + '" created & analyzed' + analysisText + ' (ID: ' + result.id + ')');
+                    // Refresh the jobs list if we're on the jobs tab
+                    var jobsTab = document.getElementById('jobs');
+                    if (jobsTab && jobsTab.classList.contains('active')) {
+                        loadJobs();
+                    }
+                    updateStats();
+                }
+            });
+        }
+        
+        // Resumes functions
+        function loadResumes() {
+            var output = document.getElementById('resumes-output');
+            output.innerHTML = 'Loading resumes...';
+            
+            makeRequest('/api/v1/resumes', 'GET', null, function(err, resumes) {
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                    return;
+                }
+                
+                if (Array.isArray(resumes) && resumes.length > 0) {
+                    var html = '';
+                    for (var i = 0; i < resumes.length; i++) {
+                        var resume = resumes[i];
+                        html += '<div class="item">';
+                        html += '<div class="item-title">' + resume.candidate_name + '</div>';
+                        html += '<div class="item-meta">' + resume.email + ' • ' + resume.phone + '</div>';
+                        html += '<div class="item-meta">' + resume.experience_years + ' years experience</div>';
+                        html += '<div>';
+                        for (var j = 0; j < resume.skills.length; j++) {
+                            html += '<span class="tag">' + resume.skills[j] + '</span>';
+                        }
+                        html += '</div></div>';
+                    }
+                    output.innerHTML = html;
+                } else {
+                    output.innerHTML = 'No resumes found';
+                }
+            });
+        }
+        
+        function createSampleResume() {
+            updateDiagnostic('Creating AI-parsed resume...');
+            var resumeData = {
+                candidate_name: "Dr. Sarah Chen",
+                email: "sarah.chen@aiexpert.com",
+                phone: "+1-555-AI-TECH",
+                skills: ["Python", "Machine Learning", "TensorFlow", "PyTorch", "AWS", "Docker", "Kubernetes"],
+                experience_years: 7,
+                education: ["phd", "computer science"],
+                raw_text: "Dr. Sarah Chen, PhD in Computer Science. 7 years experience in AI/ML. Expert in Python, TensorFlow, PyTorch. Cloud experience with AWS. Published researcher in neural networks."
+            };
+            
+            makeRequest('/api/v1/resumes', 'POST', resumeData, function(err, result) {
+                if (err) {
+                    showError('Failed to create resume: ' + err);
+                    updateDiagnostic('Failed to create resume: ' + err);
+                } else {
+                    updateDiagnostic('Resume parsed with AI! Candidate: ' + result.candidate_name);
+                    var aiText = result.ai_parsed ? ' | AI-Parsed' : '';
+                    showSuccess('Resume for "' + result.candidate_name + '" created & parsed' + aiText + ' (ID: ' + result.id + ')');
+                    // Refresh the resumes list if we're on the resumes tab
+                    var resumesTab = document.getElementById('resumes');
+                    if (resumesTab && resumesTab.classList.contains('active')) {
+                        loadResumes();
+                    }
+                    updateStats();
+                }
+            });
+        }
+        
+        // Evaluations functions
+        function loadEvaluations() {
+            var output = document.getElementById('evaluations-output');
+            output.innerHTML = 'Loading evaluations...';
+            
+            makeRequest('/api/v1/evaluations', 'GET', null, function(err, evaluations) {
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                    return;
+                }
+                
+                if (Array.isArray(evaluations) && evaluations.length > 0) {
+                    var html = '';
+                    for (var i = 0; i < evaluations.length; i++) {
+                        var eval = evaluations[i];
+                        var scoreClass = eval.overall_score >= 80 ? 'high' : eval.overall_score >= 60 ? 'medium' : 'low';
+                        html += '<div class="item">';
+                        html += '<div class="item-title">Job ID: ' + eval.job_id + ' vs Resume ID: ' + eval.resume_id + '</div>';
+                        html += '<div class="item-meta">Verdict: ' + eval.verdict + ' • ' + eval.created_at + '</div>';
+                        html += '<div class="item-meta">' + eval.feedback + '</div>';
+                        html += '<div class="score ' + scoreClass + '">' + eval.overall_score.toFixed(1) + '%</div>';
+                        html += '<div>';
+                        html += '<span class="tag">Skills: ' + eval.skills_score.toFixed(1) + '%</span>';
+                        html += '<span class="tag">Experience: ' + eval.experience_score.toFixed(1) + '%</span>';
+                        html += '<span class="tag">Education: ' + eval.education_score.toFixed(1) + '%</span>';
+                        html += '</div></div>';
+                    }
+                    output.innerHTML = html;
+                } else {
+                    output.innerHTML = 'No evaluations found';
+                }
+            });
+        }
+        
+        function runEvaluation() {
+            updateDiagnostic('Running evaluation...');
+            makeRequest('/api/v1/evaluations/evaluate?job_id=1&resume_id=1', 'POST', null, function(err, result) {
+                if (err) {
+                    showError('Failed to run evaluation: ' + err);
+                    updateDiagnostic('Failed to run evaluation: ' + err);
+                } else {
+                    updateDiagnostic('Evaluation completed! Score: ' + result.overall_score.toFixed(1) + '% (' + result.verdict + ')');
+                    showSuccess('Evaluation completed! Score: ' + result.overall_score.toFixed(1) + '% | Verdict: ' + result.verdict);
+                    // Refresh the evaluations list if we're on the evaluations tab
+                    var evaluationsTab = document.getElementById('evaluations');
+                    if (evaluationsTab && evaluationsTab.classList.contains('active')) {
+                        loadEvaluations();
+                    }
+                    updateStats();
+                }
+            });
+        }
+        
+        // API testing functions
+        function testHealth() {
+            makeRequest('/health', 'GET', null, function(err, result) {
+                var output = document.getElementById('api-output');
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                } else {
+                    output.innerHTML = 'Health Check Response:\n' + JSON.stringify(result, null, 2);
+                }
+            });
+        }
+        
+        function testJobsAPI() {
+            makeRequest('/api/v1/jobs', 'GET', null, function(err, result) {
+                var output = document.getElementById('api-output');
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                } else {
+                    output.innerHTML = 'Jobs API Response:\n' + JSON.stringify(result, null, 2);
+                }
+            });
+        }
+        
+        function testResumesAPI() {
+            makeRequest('/api/v1/resumes', 'GET', null, function(err, result) {
+                var output = document.getElementById('api-output');
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                } else {
+                    output.innerHTML = 'Resumes API Response:\n' + JSON.stringify(result, null, 2);
+                }
+            });
+        }
+        
+        function testEvaluationsAPI() {
+            makeRequest('/api/v1/evaluations', 'GET', null, function(err, result) {
+                var output = document.getElementById('api-output');
+                if (err) {
+                    output.innerHTML = 'Error: ' + err;
+                } else {
+                    output.innerHTML = 'Evaluations API Response:\n' + JSON.stringify(result, null, 2);
+                }
+            });
+        }
+        
+        // Utility functions
+        function refreshData() {
+            updateStats();
+            alert('Data refreshed successfully!');
+        }
+        
+        // Initialize the application
+        window.onload = function() {
+            updateDiagnostic('Application loading...');
+            
+            // Test if basic elements exist
+            var dashboardTab = document.getElementById('dashboard');
+            var jobsCount = document.getElementById('jobs-count');
+            
+            if (dashboardTab && jobsCount) {
+                updateDiagnostic('Elements found successfully. Initializing...');
+                updateStats();
+            } else {
+                updateDiagnostic('Error: Required elements not found. Page may not have loaded correctly.');
+            }
+        };
+    </script>
+</body>
+</html>

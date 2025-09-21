@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Relevance Checker - Full App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            gap: 1rem;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            background: #f7fafc;
+            color: #4a5568;
+            transition: all 0.2s;
+        }
+        
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .nav-tab:hover {
+            background: #e2e8f0;
+        }
+        
+        .nav-tab.active:hover {
+            background: #5a67d8;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+            margin: 10px 10px 10px 0;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn.success {
+            background: #48bb78;
+        }
+        
+        .btn.danger {
+            background: #f56565;
+        }
+        
+        .btn.secondary {
+            background: #718096;
+        }
+        
+        .data-list {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .data-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+        }
+        
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        
+        .data-item:hover {
+            background: #f7fafc;
+        }
+        
+        .item-info {
+            flex-grow: 1;
+        }
+        
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-meta {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .tag {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+        
+        .score.high {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .score.medium {
+            background: #feebc8;
+            color: #c05621;
+        }
+        
+        .score.low {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #718096;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-online {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Resume Relevance Checker</h1>
+            <p>AI-powered resume evaluation system - Full Application Interface</p>
+            <span class="status-badge status-online">System Online</span>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showTab('jobs', this)">💼 Jobs</button>
+            <button class="nav-tab" onclick="showTab('resumes', this)">📝 Resumes</button>
+            <button class="nav-tab" onclick="showTab('evaluations', this)">🎯 Evaluations</button>
+            <button class="nav-tab" onclick="showTab('api', this)">🔌 API</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid">
+                <div class="card">
+                    <h3>📈 Quick Stats</h3>
+                    <div id="stats-content">
+                        <p><strong>Total Jobs:</strong> <span id="jobs-count">Loading...</span></p>
+                        <p><strong>Total Resumes:</strong> <span id="resumes-count">Loading...</span></p>
+                        <p><strong>Total Evaluations:</strong> <span id="evaluations-count">Loading...</span></p>
+                        <p><strong>System Status:</strong> <span class="status-badge status-online">Healthy</span></p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🚀 Quick Actions</h3>
+                    <button class="btn success" onclick="createSampleJob()">Create Sample Job</button>
+                    <button class="btn success" onclick="createSampleResume()">Create Sample Resume</button>
+                    <button class="btn" onclick="runEvaluation()">Run Evaluation</button>
+                    <button class="btn secondary" onclick="refreshData()">Refresh All Data</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Jobs Tab -->
+        <div id="jobs" class="tab-content">
+            <div class="card">
+                <h3>💼 Job Management</h3>
+                <button class="btn success" onclick="loadJobs()">Load Jobs</button>
+                <button class="btn" onclick="createSampleJob()">Add Sample Job</button>
+            </div>
+            <div id="jobs-list" class="data-list">
+                <div class="loading">Click "Load Jobs" to view available positions</div>
+            </div>
+        </div>
+        
+        <!-- Resumes Tab -->
+        <div id="resumes" class="tab-content">
+            <div class="card">
+                <h3>📝 Resume Management</h3>
+                <button class="btn success" onclick="loadResumes()">Load Resumes</button>
+                <button class="btn" onclick="createSampleResume()">Add Sample Resume</button>
+            </div>
+            <div id="resumes-list" class="data-list">
+                <div class="loading">Click "Load Resumes" to view candidate profiles</div>
+            </div>
+        </div>
+        
+        <!-- Evaluations Tab -->
+        <div id="evaluations" class="tab-content">
+            <div class="card">
+                <h3>🎯 Evaluation Results</h3>
+                <button class="btn success" onclick="loadEvaluations()">Load Evaluations</button>
+                <button class="btn" onclick="runEvaluation()">Run New Evaluation</button>
+            </div>
+            <div id="evaluations-list" class="data-list">
+                <div class="loading">Click "Load Evaluations" to view scoring results</div>
+            </div>
+        </div>
+        
+        <!-- API Tab -->
+        <div id="api" class="tab-content">
+            <div class="card">
+                <h3>🔌 API Testing</h3>
+                <p>Test various API endpoints and view responses</p>
+                <div class="actions">
+                    <button class="btn" onclick="testHealthAPI()">Health Check</button>
+                    <button class="btn" onclick="testJobsAPI()">Jobs API</button>
+                    <button class="btn" onclick="testResumesAPI()">Resumes API</button>
+                    <button class="btn" onclick="testEvaluationsAPI()">Evaluations API</button>
+                </div>
+                <div id="api-response" style="margin-top: 1rem; background: #f7fafc; padding: 1rem; border-radius: 6px; font-family: monospace; white-space: pre-wrap; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        
+        // Tab management
+        function showTab(tabName, clickedTab) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Mark selected tab as active
+            if (clickedTab) {
+                clickedTab.classList.add('active');
+            } else {
+                // Fallback: find the tab by text content
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    if (tab.textContent.toLowerCase().includes(tabName.toLowerCase())) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+        }
+        
+        // API helper functions
+        async function makeRequest(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (data && method !== 'GET') {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { error: error.message };
+            }
+        }
+        
+        // Dashboard functions
+        async function updateStats() {
+            console.log('Updating stats...');
+            try {
+                const [jobs, resumes, evaluations] = await Promise.all([
+                    makeRequest('/api/v1/jobs'),
+                    makeRequest('/api/v1/resumes'),
+                    makeRequest('/api/v1/evaluations')
+                ]);
+                
+                console.log('Stats data:', { jobs, resumes, evaluations });
+                
+                const jobsCount = Array.isArray(jobs) ? jobs.length : '0';
+                const resumesCount = Array.isArray(resumes) ? resumes.length : '0';
+                const evaluationsCount = Array.isArray(evaluations) ? evaluations.length : '0';
+                
+                const jobsElement = document.getElementById('jobs-count');
+                const resumesElement = document.getElementById('resumes-count');
+                const evaluationsElement = document.getElementById('evaluations-count');
+                
+                if (jobsElement) jobsElement.textContent = jobsCount;
+                if (resumesElement) resumesElement.textContent = resumesCount;
+                if (evaluationsElement) evaluationsElement.textContent = evaluationsCount;
+                
+                console.log('Stats updated successfully');
+            } catch (error) {
+                console.error('Error updating stats:', error);
+                // Show error in UI
+                const jobsElement = document.getElementById('jobs-count');
+                if (jobsElement) jobsElement.textContent = 'Error';
+            }
+        }
+        
+        // Jobs functions
+        async function loadJobs() {
+            const jobsList = document.getElementById('jobs-list');
+            jobsList.innerHTML = '<div class="loading">Loading jobs...</div>';
+            
+            const jobs = await makeRequest('/api/v1/jobs');
+            
+            if (Array.isArray(jobs)) {
+                jobsList.innerHTML = jobs.map(job => `
+                    <div class="data-item">
+                        <div class="item-info">
+                            <div class="item-title">${job.title}</div>
+                            <div class="item-meta">${job.company} • ID: ${job.id}</div>
+                            <div class="item-meta">${job.description}</div>
+                            <div class="item-tags">
+                                ${job.requirements.map(req => `<span class="tag">${req}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                jobsList.innerHTML = '<div class="loading">No jobs found</div>';
+            }
+        }
+        
+        async function createSampleJob() {
+            const jobData = {
+                title: "Full Stack Developer",
+                company: "Innovation Labs",
+                description: "We're looking for a passionate developer to join our team",
+                requirements: ["JavaScript", "Python", "React", "FastAPI", "PostgreSQL"]
+            };
+            
+            const result = await makeRequest('/api/v1/jobs', 'POST', jobData);
+            if (result.error) {
+                alert('Error creating job: ' + result.error);
+                console.error('Job creation failed:', result.error);
+            } else {
+                console.log('Job created successfully:', result);
+                alert('Sample job "' + result.title + '" created successfully! (ID: ' + result.id + ')');
+                // Auto-refresh the current tab if it's jobs
+                const jobsTab = document.getElementById('jobs');
+                if (jobsTab && jobsTab.classList.contains('active')) {
+                    await loadJobs();
+                }
+                await updateStats();
+            }
+        }
+        
+        // Resumes functions
+        async function loadResumes() {
+            const resumesList = document.getElementById('resumes-list');
+            resumesList.innerHTML = '<div class="loading">Loading resumes...</div>';
+            
+            const resumes = await makeRequest('/api/v1/resumes');
+            
+            if (Array.isArray(resumes)) {
+                resumesList.innerHTML = resumes.map(resume => `
+                    <div class="data-item">
+                        <div class="item-info">
+                            <div class="item-title">${resume.candidate_name}</div>
+                            <div class="item-meta">${resume.email} • ${resume.phone}</div>
+                            <div class="item-meta">${resume.experience_years} years experience</div>
+                            <div class="item-tags">
+                                ${resume.skills.map(skill => `<span class="tag">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                resumesList.innerHTML = '<div class="loading">No resumes found</div>';
+            }
+        }
+        
+        async function createSampleResume() {
+            const resumeData = {
+                candidate_name: "Alex Rodriguez",
+                email: "alex.rodriguez@email.com",
+                phone: "+1-555-0199",
+                skills: ["Python", "JavaScript", "React", "FastAPI", "Docker"],
+                experience_years: 6
+            };
+            
+            const result = await makeRequest('/api/v1/resumes', 'POST', resumeData);
+            if (result.error) {
+                alert('Error creating resume: ' + result.error);
+                console.error('Resume creation failed:', result.error);
+            } else {
+                console.log('Resume created successfully:', result);
+                alert('Sample resume for "' + result.candidate_name + '" created successfully! (ID: ' + result.id + ')');
+                // Auto-refresh the current tab if it's resumes
+                const resumesTab = document.getElementById('resumes');
+                if (resumesTab && resumesTab.classList.contains('active')) {
+                    await loadResumes();
+                }
+                await updateStats();
+            }
+        }
+        
+        // Evaluations functions
+        async function loadEvaluations() {
+            const evaluationsList = document.getElementById('evaluations-list');
+            evaluationsList.innerHTML = '<div class="loading">Loading evaluations...</div>';
+            
+            const evaluations = await makeRequest('/api/v1/evaluations');
+            
+            if (Array.isArray(evaluations)) {
+                evaluationsList.innerHTML = evaluations.map(eval => {
+                    const scoreClass = eval.overall_score >= 80 ? 'high' : eval.overall_score >= 60 ? 'medium' : 'low';
+                    return `
+                        <div class="data-item">
+                            <div class="item-info">
+                                <div class="item-title">Job ID: ${eval.job_id} vs Resume ID: ${eval.resume_id}</div>
+                                <div class="item-meta">Verdict: ${eval.verdict} • ${eval.created_at}</div>
+                                <div class="item-meta">${eval.feedback}</div>
+                                <div class="score ${scoreClass}">${eval.overall_score.toFixed(1)}%</div>
+                                <div class="item-tags">
+                                    <span class="tag">Skills: ${eval.skills_score.toFixed(1)}%</span>
+                                    <span class="tag">Experience: ${eval.experience_score.toFixed(1)}%</span>
+                                    <span class="tag">Education: ${eval.education_score.toFixed(1)}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                evaluationsList.innerHTML = '<div class="loading">No evaluations found</div>';
+            }
+        }
+        
+        async function runEvaluation() {
+            const result = await makeRequest('/api/v1/evaluations/evaluate?job_id=1&resume_id=1', 'POST');
+            if (result.error) {
+                alert('Error running evaluation: ' + result.error);
+                console.error('Evaluation failed:', result.error);
+            } else {
+                console.log('Evaluation completed successfully:', result);
+                alert('Evaluation completed successfully!\nScore: ' + result.overall_score.toFixed(1) + '%\nVerdict: ' + result.verdict);
+                // Auto-refresh the current tab if it's evaluations
+                const evaluationsTab = document.getElementById('evaluations');
+                if (evaluationsTab && evaluationsTab.classList.contains('active')) {
+                    await loadEvaluations();
+                }
+                await updateStats();
+            }
+        }
+        
+        // API testing functions
+        async function testHealthAPI() {
+            const response = await makeRequest('/health');
+            document.getElementById('api-response').textContent = JSON.stringify(response, null, 2);
+        }
+        
+        async function testJobsAPI() {
+            const response = await makeRequest('/api/v1/jobs');
+            document.getElementById('api-response').textContent = JSON.stringify(response, null, 2);
+        }
+        
+        async function testResumesAPI() {
+            const response = await makeRequest('/api/v1/resumes');
+            document.getElementById('api-response').textContent = JSON.stringify(response, null, 2);
+        }
+        
+        async function testEvaluationsAPI() {
+            const response = await makeRequest('/api/v1/evaluations');
+            document.getElementById('api-response').textContent = JSON.stringify(response, null, 2);
+        }
+        
+        // Utility functions
+        async function refreshData() {
+            await updateStats();
+            alert('Data refreshed successfully!');
+        }
+        
+        // Initialize the application
+        window.onload = function() {
+            console.log('Application loading...');
+            console.log('API Base URL:', API_BASE);
+            
+            // Test if basic elements exist
+            const dashboardTab = document.getElementById('dashboard');
+            const jobsCount = document.getElementById('jobs-count');
+            
+            console.log('Dashboard element found:', !!dashboardTab);
+            console.log('Jobs count element found:', !!jobsCount);
+            
+            // Initialize stats
+            updateStats();
+            
+            console.log('Application loaded successfully');
+        }
+    </script>
+</body>
+</html>
