@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Relevance Checker - GitHub Pages Demo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(20px);
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #333;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .features {
+            text-align: left;
+            margin: 30px 0;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .feature i {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .note h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .note p {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .github-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .github-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1><i class="fas fa-robot"></i> AI Resume Relevance Checker</h1>
+                <p>Professional AI-Powered Resume Evaluation System</p>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>AI-Powered Analysis</strong>
+                        <p>Intelligent resume evaluation with weighted scoring algorithm</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-file-alt"></i>
+                    <div>
+                        <strong>All-in-One Interface</strong>
+                        <p>Unified dashboard with 7 integrated tabs and features</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-building"></i>
+                    <div>
+                        <strong>Innomatics Support</strong>
+                        <p>Multi-location placement team management</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-layer-group"></i>
+                    <div>
+                        <strong>Bulk Processing</strong>
+                        <p>Handle hundreds of resumes with batch analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note">
+                <h3><i class="fas fa-info-circle"></i> GitHub Pages Demo Version</h3>
+                <p>This is a static demo version of the full AI Resume Checker application. The complete application with backend functionality requires a server environment.</p>
+                <p>For the full working application with AI analysis, job management, and bulk processing, please see the repository README for deployment instructions.</p>
+            </div>
+
+            <div>
+                <a href="all-in-one.html" class="btn">
+                    <i class="fas fa-desktop"></i> View Full Interface
+                </a>
+                <a href="https://github.com/your-username/ai-resume-checker" class="btn btn-secondary">
+                    <i class="fab fa-github"></i> View on GitHub
+                </a>
+                <a href="README.md" class="btn btn-success">
+                    <i class="fas fa-book"></i> Read Documentation
+                </a>
+            </div>
+
+            <div style="margin-top: 30px; color: #666;">
+                <p>Ready to deploy your own instance?</p>
+                <p>Check the <a href="GITHUB_DEPLOYMENT_GUIDE.md" class="github-link">Deployment Guide</a> for instructions</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

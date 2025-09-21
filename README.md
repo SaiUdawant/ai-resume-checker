@@ -7,6 +7,7 @@ A comprehensive, unified platform for automated resume analysis with AI-powered 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.68.0%2B-green)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://pages.github.com/)
 [![Deployment](https://img.shields.io/badge/Deployment-Railway-green)](https://railway.app)
 
 ## 🌟 Key Features
@@ -36,7 +37,12 @@ A comprehensive, unified platform for automated resume analysis with AI-powered 
 
 ## 🎯 Live Demo
 
-### All-in-One Interface
+### GitHub Pages Static Demo
+```
+https://your-username.github.io/ai-resume-checker
+```
+
+### All-in-One Interface (Full Application)
 ```
 https://your-app.railway.app/all-in-one
 ```
@@ -124,7 +130,18 @@ ai-resume-checker/
 
 ## 🌐 Deployment Options
 
-### Free Hosting (Recommended)
+### GitHub Pages (Static Demo - FREE)
+1. **Enable GitHub Pages**:
+   - Go to your repository Settings
+   - Scroll to "Pages" section
+   - Select "Deploy from a branch"
+   - Choose "main" branch and "/ (root)" folder
+   - Click "Save"
+2. **Access Your Site**:
+   - Your site will be available at `https://your-username.github.io/ai-resume-checker`
+   - It may take a few minutes to deploy
+
+### Free Hosting (Recommended for Full Application)
 1. **Railway.app** - FREE with $5/month credit
 2. **Render.com** - FREE tier available
 3. **Vercel** - FREE for personal projects
